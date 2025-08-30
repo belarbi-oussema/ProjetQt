@@ -77,9 +77,19 @@ QSqlQueryModel* chercher(QString column,QString text);
 QSqlQueryModel* tri(QString column,QString ordre);
 QMap<QString, int> statistiquesParSexe() ;
 
-QString GetMdpByEmail(const QString &email, const QString &password);
+QString GetRoleByEmailAndMdp(const QString &email, const QString &password);
 bool checkPassword(const QString &email, const QString &password);
 bool validateEmail(const QString &email);
+
+int chercherIdClientByFullName(QString Client_FullName);
+int chercherIdLivreurByFullName(QString Livreur_FullName);
+
+QString ChercherFullNameLivreurById(int id_livreur);
+QString ChercherFullNameClientById(int id_client);
+
+bool TelephoneExists(QString telephone);
+QString GetMdpClientByTelephone(QString telephone);
+
 
  private:
 int id_client;

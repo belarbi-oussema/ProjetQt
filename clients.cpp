@@ -162,7 +162,7 @@ QMap<QString, int> clients::statistiquesParSexe() {
 bool clients::validateEmail(const QString &email)
 {
     QSqlQuery query;
-    query.prepare("SELECT * FROM CLIENTS WHERE EMAIL = :email AND ROLE != 'Client' ");
+    query.prepare("SELECT * FROM CLIENTS WHERE EMAIL = :email AND ROLE != 'CLIENT' ");
     query.bindValue(":email", email);
 
     return query.exec() && query.next();
@@ -182,12 +182,12 @@ bool clients::checkPassword(const QString &email, const QString &password)
 }
 
 
-QString clients::GetMdpByEmail(const QString &email, const QString &password)
+QString clients::GetRoleByEmailAndMdp(const QString &email, const QString &password)
 {
     QSqlQuery query;
     QString role="";
 
-    query.prepare("SELECT ROLE FROM CLIENTS WHERE EMAIL = :email AND MDP=:MDP");
+    query.prepare("SELECT ROLE FROM CLIENTS WHERE EMAIL = :email AND MDP=:MDP  ");
     query.bindValue(":email", email);
     query.bindValue(":MDP", password);
 
@@ -209,4 +209,91 @@ if (query.exec() && query.next()) {
      count = query.value(0).toInt();
 }
 return count>0;//1>0 true // 0>0 false !
+}
+
+int clients::chercherIdClientByFullName(QString Client_FullName)
+{
+int id_client=0;
+QSqlQuery query;
+query.prepare("SELECT ID_CLIENT FROM CLIENTS WHERE prenom || ' ' || nom =:Client_FullName");
+query.bindValue(":Client_FullName",Client_FullName);
+if(query.exec() && query.next())
+{
+
+    id_client=query.value("ID_CLIENT").toInt();
+}
+
+return id_client;
+}
+int clients::chercherIdLivreurByFullName(QString Livreur_FullName)
+{
+int id_livreur=0;
+QSqlQuery query;
+query.prepare("SELECT ID_LIVREUR FROM LIVREURS WHERE prenom || ' ' || nom =:Livreur_FullName");
+query.bindValue(":Livreur_FullName",Livreur_FullName);
+if(query.exec() && query.next())
+{
+
+    id_livreur=query.value("ID_LIVREUR").toInt();
+}
+
+return id_livreur;
+}
+
+
+QString clients::ChercherFullNameLivreurById(int id_livreur)
+{
+QString FullName="";
+QSqlQuery query;
+query.prepare("SELECT prenom || ' ' || nom FROM LIVREURS WHERE ID_LIVREUR=:id");
+query.bindValue(":id",id_livreur);
+if(query.exec() && query.next())
+{
+    FullName=query.value(0).toString();
+
+}
+return FullName;
+}
+QString clients::ChercherFullNameClientById(int id_client)
+{
+    QString FullName="";
+    QSqlQuery query;
+    query.prepare("SELECT prenom || ' ' || nom FROM CLIENTS WHERE ID_CLIENT=:id");
+    query.bindValue(":id",id_client);
+    if(query.exec() && query.next())
+    {
+        FullName=query.value(0).toString();
+
+    }
+    return FullName;
+}
+
+
+bool clients::TelephoneExists(QString telephone)
+{
+QSqlQuery query;
+int count=0;
+query.prepare("SELECT COUNT(*) FROM CLIENTS WHERE TELEPHONE = :telephone");
+query.bindValue(":telephone", telephone);
+
+if (query.exec() && query.next()) {
+     count = query.value(0).toInt();
+}
+return count>0;//1>0 true // 0>0 false !
+}
+
+QString clients::GetMdpClientByTelephone(QString telephone)
+{
+    QString message="";
+    QSqlQuery query;
+    query.prepare("SELECT MDP FROM CLIENTS WHERE TELEPHONE = :telephone");
+    query.bindValue(":telephone", telephone);
+
+    if (query.exec() && query.next()) {
+
+        QString storedPassword = query.value("MDP").toString();
+         message = QString("Votre mot de passe est : %1").arg(storedPassword);
+    }
+
+return message;
 }

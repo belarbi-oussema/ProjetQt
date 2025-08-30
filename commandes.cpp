@@ -59,13 +59,12 @@ bool commandes::modifier()
 {
     QSqlQuery query;
     query.prepare("UPDATE COMMANDES SET id_client=:id_client,"
-                  "id_livreur=:id_livreur,date_commande=:date_commande,"
+                  "id_livreur=:id_livreur,"
                   "statut=:statut,nom_produit=:nom_produit,type_produit=:type_produit,"
                   "prix_totale=:prix_totale WHERE ID_COMMANDE=:id_commande");
 
     query.bindValue(":id_client",id_client);
     query.bindValue(":id_livreur",id_livreur);
-    query.bindValue(":date_commande",date_commande);
     query.bindValue(":statut",statut);
     query.bindValue(":nom_produit",nom_produit);
     query.bindValue(":type_produit",type_produit);
@@ -212,3 +211,66 @@ int commandes::countStatut(const QString& statut)
     return count;
 }
 
+bool commandes::idExists(int id)
+{
+QSqlQuery query;
+int count=0;
+query.prepare("SELECT COUNT(*) FROM COMMANDES WHERE ID_COMMANDE = :id");
+query.bindValue(":id", id);
+
+if (query.exec() && query.next()) {
+     count = query.value(0).toInt();
+}
+return count>0;//1>0 true // 0>0 false !
+}
+
+QMap<QString, int> commandes::statistiquesParLivreur() {
+    QMap<QString, int> LivreurStats;
+
+    QSqlQuery query;
+    query.prepare("SELECT prenom || ' ' || nom, COUNT(*) as count FROM LIVREURS GROUP BY prenom || ' ' || nom");
+
+    if (query.exec()) {
+        while (query.next()) {
+            QString LivreurFullName = query.value(0).toString();
+            int count = query.value(1).toInt();
+            LivreurStats[LivreurFullName] = count;
+        }
+    }
+
+    return LivreurStats;
+}
+
+QList<QDate> commandes::getDatesFromDatabase() {
+    QList<QDate> datesList;
+
+    QSqlQuery query;
+    query.prepare("SELECT DATE_COMMANDE FROM COMMANDES ");
+
+    if (query.exec()) {
+        while (query.next()) {
+            QDate date = query.value(0).toDate();
+            if (date.isValid()) {
+                datesList.append(date);
+            }
+        }
+    }
+
+    return datesList;
+}
+
+QSqlQueryModel * commandes::afficherByDate(QDate date)
+{
+    QSqlQueryModel *model = new QSqlQueryModel();
+    QSqlQuery query;
+
+    query.prepare("SELECT * FROM COMMANDES WHERE DATE_COMMANDE = :date");
+    query.bindValue(":date", date);
+
+    if (!query.exec()) {
+        return nullptr; // Return nullptr in case of error
+    }
+
+    model->setQuery(query);
+    return model;
+}

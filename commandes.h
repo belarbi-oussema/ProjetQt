@@ -44,6 +44,10 @@ public:
     int chercherIdClientDapreFullName(QString client_FullName);
     int chercherIdLivreurDapreFullName(QString livreur_FullName);
     int countStatut(const QString& statut);
+    bool idExists(int id);
+    QMap<QString, int> statistiquesParLivreur() ;
+    QList<QDate> getDatesFromDatabase();
+    QSqlQueryModel * afficherByDate(QDate date);
 
 
 private:
